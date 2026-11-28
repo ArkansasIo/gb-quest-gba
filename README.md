@@ -40,7 +40,11 @@ a new character.
   also hosts a repeatable World Wyrm encounter: heroes within 80 levels of the
   zone trigger it on their first step after entering. The Wyrm has enhanced
   attack and defense and grants double boss XP; leaving and re-entering resets
-  the event, so no clock or network connection is required.
+  the event, so no clock or network connection is required. Each regional
+  raid's final-floor boss is a three-stage arc boss: each stage restores its HP
+  bar, grants a 48-frame invulnerable transition, and increases attack pressure.
+  The final stage also widens slam and breath reach; rewards are granted once,
+  after the final stage is defeated.
 * **Loot.** Monsters and treasure chests drop gear with five rarities (Common,
   Magic, Rare, Epic, Legendary) and random bonuses: ATK, DEF, MAT, MDF, AGL,
   HP, SP, critical chance, life steal, gold find and regeneration. You have four
