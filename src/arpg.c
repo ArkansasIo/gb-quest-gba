@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "arpg.h"
+#include "arc_boss.h"
 #include "boss_phases.h"
 #include "core.h"
 #include "encounter.h"
@@ -106,6 +107,8 @@ typedef struct Mob {
   uint8_t rank;      // 0 normal, 1 elite, 2 boss
   uint8_t affix;     // one compact combat modifier for elite monsters
   uint8_t phase;     // 0 normal/elite, 1-4 boss HP phases
+  uint8_t arc_stage;  // 0 ordinary boss, 1-3 final-raid arc-boss stages
+  uint8_t transition; // invulnerable frames between arc-boss stages
   bool world_boss;    // receives the overworld event bonus and reward
   uint8_t move_cd;
   uint8_t atk_cd;
@@ -627,6 +630,7 @@ static uint8_t move_delay(const Mob *m) {
   }
   if (m->rank == 2)
     d = boss_phase_move_delay(d, m->phase);
+  d = arc_boss_stage_move_delay(d, m->arc_stage);
   return elite_affix_delay(d, m->affix);
 }
 
@@ -634,6 +638,7 @@ static uint8_t attack_delay(const Mob *m) {
   uint8_t d = m->kind == AI_SLOW ? 90 : 72;
   if (m->rank == 2)
     d = boss_phase_attack_delay(d, m->phase);
+  d = arc_boss_stage_attack_delay(d, m->arc_stage);
   return elite_affix_delay(d, m->affix);
 }
 
@@ -674,6 +679,9 @@ void arpg_begin_encounter(void) BANKED {
   const bool world_boss = location == WORLD_LOC_ZONE &&
     world_boss_zone_eligible(world_current_zone(), hero_level, area) &&
     encounter.monsters[0].exp_tier == S_TIER;
+  const bool arc_boss = arc_boss_is_final_raid(
+    location == WORLD_LOC_RAID, raid_state.floor, WORLD_RAID_FLOORS,
+    encounter.monsters[0].exp_tier == S_TIER);
   const bool named_boss = world_boss || ((location == WORLD_LOC_TOWER ||
     location == WORLD_LOC_RAID) && encounter.monsters[0].exp_tier == S_TIER);
 
@@ -709,6 +717,8 @@ void arpg_begin_encounter(void) BANKED {
       m->rank = 1;
 
     m->phase = m->rank == 2 ? BOSS_PHASE_I : BOSS_PHASE_NONE;
+    m->arc_stage = arc_boss && k == 0 ? ARC_BOSS_STAGE_I : ARC_BOSS_NONE;
+    m->transition = 0;
     m->world_boss = world_boss && k == 0;
     m->affix = ELITE_AFFIX_NONE;
     if (m->rank == 1) {
@@ -838,8 +848,9 @@ static uint16_t hurt_hero_from_mob(Mob *m, uint16_t raw, bool magic) {
 }
 
 static uint16_t monster_damage(const Mob *m) {
-  const uint16_t attack = m->rank == 2 ?
+  uint16_t attack = m->rank == 2 ?
     boss_phase_damage(m->atk, m->phase) : m->atk;
+  attack = arc_boss_stage_damage(attack, m->arc_stage);
   return rand_vary(attack);
 }
 
@@ -871,8 +882,37 @@ static void kill_mob(Mob *m) {
 /**
  * Deals damage from the hero to a monster.
  */
+static bool advance_arc_boss(Mob *m) {
+  const uint8_t next = arc_boss_next_stage(m->arc_stage);
+  if (!next)
+    return false;
+
+  Monster *mon = encounter.monsters + m->slot;
+  m->arc_stage = next;
+  mon->hp = mon->max_hp;
+  m->phase = BOSS_PHASE_I;
+  m->transition = ARC_BOSS_TRANSITION_FRAMES;
+  m->windup = 0;
+  m->atk_cd = 60;
+  m->move_cd = 24;
+  m->stun = 0;
+  m->poison = 0;
+  m->attacks = 0;
+  m->flash = 8;
+  boss_phase_label = arc_boss_stage_title(next);
+  boss_title_timer = 120;
+  hud_dirty = true;
+  fx_start(FX_NOVA, m->x, m->y, DOWN);
+  play_sound(sfx_big_powerup);
+  return true;
+}
+
 static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
   Monster *mon = encounter.monsters + m->slot;
+  if (m->transition) {
+    m->flash = 4;
+    return;
+  }
   const uint32_t stat = magic ? hs.matk : hs.atk;
   const uint32_t res = magic ? m->mdef : m->def;
   uint32_t raw = stat * power / 100;
@@ -895,6 +935,8 @@ static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
     heal_hero((uint16_t)((uint32_t)dmg * hs.leech / 100) + 1);
 
   if (mon->hp == 0) {
+    if (advance_arc_boss(m))
+      return;
     kill_mob(m);
     return;
   }
@@ -1080,7 +1122,9 @@ static void begin_attack(Mob *m, uint8_t windup) {
 }
 
 static uint8_t mob_windup(const Mob *m, uint8_t frames) {
-  return m->rank == 2 ? boss_phase_windup(frames, m->phase) : frames;
+  const uint8_t phase_frames = m->rank == 2 ?
+    boss_phase_windup(frames, m->phase) : frames;
+  return arc_boss_stage_windup(phase_frames, m->arc_stage);
 }
 
 static void resolve_attack(Mob *m) {
@@ -1102,11 +1146,13 @@ static void resolve_attack(Mob *m) {
     }
     break;
   case AI_SLAM: {
-    const uint8_t period = m->rank == 2 ?
+    const uint8_t base_period = m->rank == 2 ?
       boss_phase_slam_period(m->phase) : 3;
+    const uint8_t period = arc_boss_slam_period(base_period, m->arc_stage);
     if (m->attacks % period == 0) {
-      const uint8_t radius = m->rank == 2 ?
+      const uint8_t base_radius = m->rank == 2 ?
         boss_phase_slam_radius(m->phase) : 2;
+      const uint8_t radius = arc_boss_slam_radius(base_radius, m->arc_stage);
       fx_start(FX_NOVA, m->x, m->y, DOWN);
       if (dist <= radius)
         hurt_hero_from_mob(m, cap16((uint32_t)monster_damage(m) * 3 / 2), false);
@@ -1115,8 +1161,9 @@ static void resolve_attack(Mob *m) {
     break;
   }
   case AI_BREATH: {
-    const uint8_t range = m->rank == 2 ?
+    const uint8_t base_range = m->rank == 2 ?
       boss_phase_breath_range(m->phase) : 3;
+    const uint8_t range = arc_boss_breath_range(base_range, m->arc_stage);
     if ((dx == 0 || dy == 0) && dist <= range && dist > 1) {
       fx_start(FX_NOVA, hero_x(), hero_y(), DOWN);
       hurt_hero_from_mob(m, cap16((uint32_t)monster_damage(m) * 3 / 2), true);
@@ -1148,12 +1195,20 @@ static void update_mob(Mob *m) {
 
   if (m->flash) m->flash--;
 
+  if (m->transition) {
+    m->transition--;
+    m->flash = (tick & 4) ? 6 : 0;
+    return;
+  }
+
   if (m->poison && (tick & 31) == 0) {
     Monster *mon = encounter.monsters + m->slot;
     uint16_t d = mon->max_hp / 20 + 1;
     mon->hp = d >= mon->hp ? 0 : mon->hp - d;
     popup_number(m->x, m->y, d, PAL_GREEN);
     if (mon->hp == 0) {
+      if (advance_arc_boss(m))
+        return;
       kill_mob(m);
       return;
     }
@@ -1196,8 +1251,9 @@ static void update_mob(Mob *m) {
   if (dist == 1 && !m->atk_cd) {
     uint8_t windup = WINDUP_FRAMES;
     if (m->kind == AI_SLAM) {
-      const uint8_t period = m->rank == 2 ?
+      const uint8_t base_period = m->rank == 2 ?
         boss_phase_slam_period(m->phase) : 3;
+      const uint8_t period = arc_boss_slam_period(base_period, m->arc_stage);
       if (m->attacks % period == period - 1)
         windup += 14;
     }
@@ -1212,8 +1268,8 @@ static void update_mob(Mob *m) {
   }
 
   if (m->kind == AI_BREATH && aligned && dist >= 2 &&
-    dist <= (m->rank == 2 ? boss_phase_breath_range(m->phase) : 3) &&
-    !m->atk_cd) {
+    dist <= arc_boss_breath_range(m->rank == 2 ?
+      boss_phase_breath_range(m->phase) : 3, m->arc_stage) && !m->atk_cd) {
     begin_attack(m, mob_windup(m, WINDUP_FRAMES + 16));
     return;
   }
