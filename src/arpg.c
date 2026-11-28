@@ -880,7 +880,8 @@ static void kill_mob(Mob *m) {
 }
 
 /**
- * Deals damage from the hero to a monster.
+ * Starts the next health-bar stage of a raid arc boss.
+ * @return Whether another stage was entered.
  */
 static bool advance_arc_boss(Mob *m) {
   const uint8_t next = arc_boss_next_stage(m->arc_stage);
@@ -907,6 +908,9 @@ static bool advance_arc_boss(Mob *m) {
   return true;
 }
 
+/**
+ * Deals damage from the hero to a monster.
+ */
 static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
   Monster *mon = encounter.monsters + m->slot;
   if (m->transition) {
