@@ -361,6 +361,22 @@ static void hotbar_short(uint8_t entry, char *out) {
   strcpy(out, name);
 }
 
+static uint8_t skills_menu_row(uint8_t index) {
+  return index < SKILL_COUNT ? (uint8_t)(1 + index) :
+    (uint8_t)(7 + index - SKILL_COUNT);
+}
+
+static uint8_t skills_menu_entry(uint8_t index) {
+  if (index < SKILL_COUNT)
+    return index;
+  switch (index - SKILL_COUNT) {
+  case 0: return HOTBAR_POTION;
+  case 1: return HOTBAR_ETHER;
+  case 2: return HOTBAR_ELIXIR;
+  default: return HOTBAR_REMEDY;
+  }
+}
+
 static void draw_skills(void) {
   char buf[24];
   char name[16];
@@ -382,6 +398,7 @@ static void draw_skills(void) {
     line(17, "A:Rank SEL:Hotbar B", PAL_HEAD);
     return;
   }
+
   menu_title("SKILLS");
   for (uint8_t k = 0; k < SKILL_COUNT; k++) {
     arpg_skill_name(k, name);
@@ -394,17 +411,19 @@ static void draw_skills(void) {
       strcpy(e, " Learn");
     else
       sprintf(e, " Lv%u", req);
-    line(1 + 2 * k, buf, skill_rank[k] ? PAL_RARITY + 2 :
+    line(1 + k, buf, skill_rank[k] ? PAL_RARITY + 2 :
       (player.level >= req ? PAL_RARITY + 1 : PAL_TEXT));
-    arpg_skill_info(k, desc);
-    sprintf(buf, "   %s", desc);
-    line(2 + 2 * k, buf, PAL_TEXT);
   }
+
   sprintf(buf, "  Potion x%u", inventory[ITEM_POTION].quantity);
-  line(13, buf, PAL_TEXT);
+  line(7, buf, PAL_TEXT);
   sprintf(buf, "  Ether x%u", inventory[ITEM_ETHER].quantity);
-  line(14, buf, PAL_TEXT);
-  line(15, "HOTBAR  (<> slot)", PAL_HEAD);
+  line(8, buf, PAL_TEXT);
+  sprintf(buf, "  Elixir x%u", inventory[ITEM_ELIXIR].quantity);
+  line(9, buf, PAL_TEXT);
+  sprintf(buf, "  Remedy x%u", inventory[ITEM_REMEDY].quantity);
+  line(10, buf, PAL_TEXT);
+  line(12, "HOTBAR  (<> slot)", PAL_HEAD);
 
   buf[0] = 0;
   for (uint8_t s = 0; s < HOTBAR_SLOTS; s++) {
@@ -414,10 +433,10 @@ static void draw_skills(void) {
     *p++ = s == hot_slot ? '>' : 0x20;
     strcpy(p, shortn);
   }
-  line(16, buf, PAL_TEXT);
-  line(17, "A:Learn SEL:Set B", PAL_HEAD);
-
-  put_cursor(cursor < SKILL_COUNT ? 1 + 2 * cursor : 13 + (cursor - SKILL_COUNT));
+  line(13, buf, PAL_TEXT);
+  clear_rows(14, 16);
+  line(17, "A:Details SEL:Set B", PAL_HEAD);
+  put_cursor(skills_menu_row(cursor));
 }
 
 static void update_skills(void) {
@@ -440,9 +459,11 @@ static void update_skills(void) {
     draw_skills();
     return;
   }
+
+  const uint8_t max_cursor = SKILL_COUNT + 4;
   if (was_pressed(J_UP) && cursor > 0) {
     cursor--;
-  } else if (was_pressed(J_DOWN) && cursor < SKILL_COUNT + 1) {
+  } else if (was_pressed(J_DOWN) && cursor + 1 < max_cursor) {
     cursor++;
   } else if (was_pressed(J_LEFT)) {
     hot_slot = (hot_slot + HOTBAR_SLOTS - 1) % HOTBAR_SLOTS;
@@ -451,8 +472,7 @@ static void update_skills(void) {
   } else if (was_pressed(J_A) && cursor < SKILL_COUNT) {
     detail_mode = 1;
   } else if (was_pressed(J_SELECT)) {
-    uint8_t entry = cursor < SKILL_COUNT ? cursor :
-      (cursor == SKILL_COUNT ? HOTBAR_POTION : HOTBAR_ETHER);
+    const uint8_t entry = skills_menu_entry(cursor);
     if (entry < SKILL_COUNT && !skill_rank[entry]) {
       play_sound(sfx_error);
     } else {

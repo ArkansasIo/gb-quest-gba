@@ -21,6 +21,8 @@
 #define HOTBAR_EMPTY 0xFF
 #define HOTBAR_POTION 6
 #define HOTBAR_ETHER 7
+#define HOTBAR_ELIXIR 8
+#define HOTBAR_REMEDY 9
 #define HOTBAR_SLOTS 4
 
 typedef enum SkillKind {

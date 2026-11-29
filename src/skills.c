@@ -191,6 +191,10 @@ void hotbar_entry_name(uint8_t entry, char *buf) BANKED {
     sprintf(buf, "Potion x%u", inventory[ITEM_POTION].quantity);
   else if (entry == HOTBAR_ETHER)
     sprintf(buf, "Ether x%u", inventory[ITEM_ETHER].quantity);
+  else if (entry == HOTBAR_ELIXIR)
+    sprintf(buf, "Elixir x%u", inventory[ITEM_ELIXIR].quantity);
+  else if (entry == HOTBAR_REMEDY)
+    sprintf(buf, "Remedy x%u", inventory[ITEM_REMEDY].quantity);
   else if (entry < SKILL_COUNT)
     strcpy(buf, def_of(entry)->name);
   else

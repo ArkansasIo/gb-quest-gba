@@ -23,6 +23,7 @@
 #include "arc_boss.h"
 #include "boss_phases.h"
 #include "core.h"
+#include "consumable_rules.h"
 #include "encounter.h"
 #include "elite_affixes.h"
 #include "item.h"
@@ -1479,7 +1480,10 @@ bool arpg_on_action(void) BANKED {
   if (entry >= SKILL_COUNT) {
     ok = loot_use_consumable(entry);
     if (ok) {
-      fx_icon(T_HEAL, entry == HOTBAR_POTION ? PAL_GREEN : PAL_POP);
+      if (entry == HOTBAR_REMEDY)
+        fx_icon(T_SHIELD, PAL_GREEN);
+      else
+        fx_icon(T_HEAL, entry == HOTBAR_POTION ? PAL_GREEN : PAL_POP);
       play_sound(sfx_heal);
       player_hp_and_sp_updated = true;
     }
@@ -1630,6 +1634,15 @@ void arpg_reset_cooldowns(void) BANKED {
   memset(skill_cd, 0, sizeof(skill_cd));
   hero_poison = 0;
   hero_stun = 0;
+}
+
+bool arpg_cure_status_effects(void) BANKED {
+  if (!consumable_remedy_needed(hero_poison, hero_stun))
+    return false;
+  hero_poison = 0;
+  hero_stun = 0;
+  hud_dirty = true;
+  return true;
 }
 
 bool arpg_tile_blocked(int8_t x, int8_t y) BANKED {

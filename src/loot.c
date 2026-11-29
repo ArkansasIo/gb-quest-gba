@@ -10,6 +10,8 @@
 #include <string.h>
 
 #include "loot.h"
+#include "arpg.h"
+#include "consumable_rules.h"
 #include "item.h"
 #include "map.h"
 #include "player.h"
@@ -521,16 +523,33 @@ bool loot_use_consumable(uint8_t entry) BANKED {
     if (inventory[ITEM_POTION].quantity == 0 || player.hp >= player.max_hp)
       return false;
     remove_item(ITEM_POTION);
-    uint32_t hp = (uint32_t)player.hp + player.max_hp / 3 + 10;
-    player.hp = hp > player.max_hp ? player.max_hp : (uint16_t)hp;
+    player.hp = consumable_restore(player.hp, player.max_hp,
+      player.max_hp / 3 + 10);
     return true;
   }
   if (entry == HOTBAR_ETHER) {
     if (inventory[ITEM_ETHER].quantity == 0 || player.sp >= player.max_sp)
       return false;
     remove_item(ITEM_ETHER);
-    uint32_t sp = (uint32_t)player.sp + player.max_sp / 3 + 5;
-    player.sp = sp > player.max_sp ? player.max_sp : (uint16_t)sp;
+    player.sp = consumable_restore(player.sp, player.max_sp,
+      player.max_sp / 3 + 5);
+    return true;
+  }
+  if (entry == HOTBAR_ELIXIR) {
+    if (inventory[ITEM_ELIXIR].quantity == 0 ||
+      !consumable_elixir_needed(player.hp, player.max_hp,
+        player.sp, player.max_sp))
+      return false;
+    remove_item(ITEM_ELIXIR);
+    player.hp = player.max_hp;
+    player.sp = player.max_sp;
+    return true;
+  }
+  if (entry == HOTBAR_REMEDY) {
+    if (inventory[ITEM_REMEDY].quantity == 0 ||
+      !arpg_cure_status_effects())
+      return false;
+    remove_item(ITEM_REMEDY);
     return true;
   }
   return false;

@@ -53,8 +53,10 @@ a new character.
   any town. Sell items for gold from the ITEMS screen.
 * **Skills and hotbar.** Each of the 18 classes has 6 skills, unlocked at levels
   1, 5, 8, 12, 16 and 20. Each level gives a skill point to learn a skill or
-  rank it up (up to rank 5). You get 4 hotbar slots for skills and potions.
-  Skills have SP costs and cooldowns.
+  rank it up (up to rank 5). Four hotbar slots accept skills and four consumables:
+  Potion restores HP, Ether restores SP, Elixir fully restores both, and Remedy
+  removes active poison and stun. Consumables can be assigned from the Skills
+  menu after purchase. Skills have SP costs and cooldowns.
 * **Character growth.** Each level gives 3 stat points to spend on STR, DEX,
   INT, VIT, END and SPI. HP and SP regenerate over time, faster outside combat.
 * **Full in-game menus.** The two-page pause hub opens skills, gear, quests,

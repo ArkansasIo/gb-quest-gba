@@ -103,6 +103,11 @@ bool arpg_fast_move(void) BANKED;
 void arpg_floor_changed(void) BANKED;
 
 /**
+ * Clears active poison and stun. @return true when at least one was active.
+ */
+bool arpg_cure_status_effects(void) BANKED;
+
+/**
  * Hides the HUD (before the textbox or menu uses the window).
  */
 void arpg_hide_hud(void) BANKED;
