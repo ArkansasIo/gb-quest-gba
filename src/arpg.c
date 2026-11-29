@@ -469,8 +469,19 @@ static void capture_hud_row(void) {
 }
 
 static uint8_t entry_ready(uint8_t entry) {
+  if (entry == HOTBAR_POTION)
+    return inventory[ITEM_POTION].quantity && player.hp < player.max_hp;
+  if (entry == HOTBAR_ETHER)
+    return inventory[ITEM_ETHER].quantity && player.sp < player.max_sp;
+  if (entry == HOTBAR_ELIXIR)
+    return inventory[ITEM_ELIXIR].quantity &&
+      consumable_elixir_needed(player.hp, player.max_hp,
+        player.sp, player.max_sp);
+  if (entry == HOTBAR_REMEDY)
+    return inventory[ITEM_REMEDY].quantity &&
+      consumable_remedy_needed(hero_poison, hero_stun);
   if (entry >= SKILL_COUNT)
-    return 1;
+    return 0;
   SkillInfo info;
   skill_get(entry, &info);
   return skill_rank[entry] && !skill_cd[entry] && player.sp >= info.cost;
