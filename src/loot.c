@@ -209,6 +209,8 @@ void loot_gear_totals(uint16_t *t) BANKED {
     const LootBase *b = &loot_bases[it->base];
     t[AFF_REGEN] = cap16((uint32_t)t[AFF_REGEN] +
       rune_hp_regen_bonus(it->base));
+    t[AFF_CDR] = cap16((uint32_t)t[AFF_CDR] +
+      rune_cdr_bonus(it->base));
     t[b->implicit] = cap16((uint32_t)t[b->implicit] + implicit_value(it));
     if (b->bonus && b->bonus_val)
       t[b->bonus] = cap16((uint32_t)t[b->bonus] + b->bonus_val);
