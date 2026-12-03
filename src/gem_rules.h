@@ -1,0 +1,25 @@
+#ifndef _GEM_RULES_H
+#define _GEM_RULES_H
+
+#include <stdint.h>
+
+/* Equipment base IDs from loot.c. These are compact built-in gem passives,
+ * not a socket or save-format extension. */
+#define GEM_BASE_DRAGONCREST 26
+#define GEM_BASE_CRIMSON_AMBER 27
+
+/* Dragoncrest: +3 physical and magical defense while equipped. */
+static inline uint8_t gem_item_def_bonus(uint8_t base_id) {
+  return base_id == GEM_BASE_DRAGONCREST ? 3 : 0;
+}
+
+static inline uint8_t gem_item_mdef_bonus(uint8_t base_id) {
+  return base_id == GEM_BASE_DRAGONCREST ? 3 : 0;
+}
+
+/* Crimson Amber: +12 flat maximum HP while equipped. */
+static inline uint8_t gem_item_hp_bonus(uint8_t base_id) {
+  return base_id == GEM_BASE_CRIMSON_AMBER ? 12 : 0;
+}
+
+#endif
