@@ -18,6 +18,7 @@
 #include "professions.h"
 #include "progress.h"
 #include "rune_rules.h"
+#include "gem_rules.h"
 #include "skills.h"
 #include "sound.h"
 #include "stats.h"
@@ -211,6 +212,12 @@ void loot_gear_totals(uint16_t *t) BANKED {
       rune_hp_regen_bonus(it->base));
     t[AFF_CDR] = cap16((uint32_t)t[AFF_CDR] +
       rune_cdr_bonus(it->base));
+    t[AFF_DEF] = cap16((uint32_t)t[AFF_DEF] +
+      gem_item_def_bonus(it->base));
+    t[AFF_MDEF] = cap16((uint32_t)t[AFF_MDEF] +
+      gem_item_mdef_bonus(it->base));
+    t[AFF_HP] = cap16((uint32_t)t[AFF_HP] +
+      gem_item_hp_bonus(it->base));
     t[b->implicit] = cap16((uint32_t)t[b->implicit] + implicit_value(it));
     if (b->bonus && b->bonus_val)
       t[b->bonus] = cap16((uint32_t)t[b->bonus] + b->bonus_val);
