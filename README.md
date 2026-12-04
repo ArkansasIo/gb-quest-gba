@@ -45,7 +45,7 @@ a new character.
   bar, grants a 48-frame invulnerable transition, and increases attack pressure.
   The final stage also widens slam and breath reach; rewards are granted once,
   after the final stage is defeated.
-* **Loot.** The Great Rune trinket also grants +2 flat HP regeneration while equipped; removing it removes that passive. The Radagon Seal trinket grants +2 cooldown-reduction rating while equipped, feeding the derived CDR stat; removing it removes that bonus. Monsters and treasure chests drop gear with five rarities (Common,
+* **Loot.** The Great Rune trinket also grants +2 flat HP regeneration while equipped; removing it removes that passive. The Radagon Seal trinket grants +2 cooldown-reduction rating while equipped, feeding the derived CDR stat; removing it removes that bonus. Erdtree Favor grants +10 maximum SP while equipped, included in derived SP recalculation. Monsters and treasure chests drop gear with five rarities (Common,
   Magic, Rare, Epic, Legendary) and random bonuses: ATK, DEF, MAT, MDF, AGL,
   HP, SP, critical chance, life steal, gold find and regeneration. You have four
   equipment slots: weapon, armor, off-hand and trinket.
