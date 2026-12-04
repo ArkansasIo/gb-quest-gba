@@ -212,6 +212,8 @@ void loot_gear_totals(uint16_t *t) BANKED {
       rune_hp_regen_bonus(it->base));
     t[AFF_CDR] = cap16((uint32_t)t[AFF_CDR] +
       rune_cdr_bonus(it->base));
+    t[AFF_SP] = cap16((uint32_t)t[AFF_SP] +
+      rune_max_sp_bonus(it->base));
     t[AFF_DEF] = cap16((uint32_t)t[AFF_DEF] +
       gem_item_def_bonus(it->base));
     t[AFF_MDEF] = cap16((uint32_t)t[AFF_MDEF] +
