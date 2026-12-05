@@ -13,6 +13,11 @@ int main(void) {
   assert(gem_item_hp_bonus(GEM_BASE_CRIMSON_AMBER) == 12);
   assert(gem_item_hp_bonus(GEM_BASE_DRAGONCREST) == 0);
   assert(gem_item_hp_bonus(255) == 0);
+  assert(gem_item_sp_bonus(0) == 0);
+  assert(gem_item_sp_bonus(GEM_BASE_SAPPHIRE) == 8);
+  assert(gem_item_sp_bonus(GEM_BASE_DRAGONCREST) == 0);
+  assert(gem_item_sp_bonus(GEM_BASE_CRIMSON_AMBER) == 0);
+  assert(gem_item_sp_bonus(255) == 0);
   assert(gem_item_def_bonus(255) == 0);
   return 0;
 }
