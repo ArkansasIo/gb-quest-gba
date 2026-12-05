@@ -49,7 +49,7 @@ a new character.
   Magic, Rare, Epic, Legendary) and random bonuses: ATK, DEF, MAT, MDF, AGL,
   HP, SP, critical chance, life steal, gold find and regeneration. You have four
   equipment slots: weapon, armor, off-hand and trinket.
-* **Equipment passives.** The Dragoncrest trinket grants +3 physical and magical defense while equipped; Crimson Amber grants +12 maximum HP. These bonuses are included in equipment stat recalculation and disappear when the item is removed. These are built-in item passives, not yet a player-configurable socket system.
+* **Equipment passives.** The Dragoncrest trinket grants +3 physical and magical defense while equipped; Crimson Amber grants +12 maximum HP. These bonuses are included in equipment stat recalculation and disappear when the item is removed. Sapphire grants +8 maximum SP while equipped. These are built-in item passives, not yet a player-configurable socket system.
 * **Inventory and stash.** A 16-slot bag, plus a 24-slot stash you can use in
   any town. Sell items for gold from the ITEMS screen.
 * **Skills and hotbar.** Each of the 18 classes has 6 skills, unlocked at levels
