@@ -51,7 +51,7 @@ typedef struct LootBase {
   uint8_t bonus_val;
 } LootBase;
 
-#define LOOT_BASE_COUNT 29
+#define LOOT_BASE_COUNT 30
 
 static const LootBase loot_bases[LOOT_BASE_COUNT] = {
   { "", 0, AFF_NONE, 0, AFF_NONE, 0 },
@@ -83,6 +83,7 @@ static const LootBase loot_bases[LOOT_BASE_COUNT] = {
   { "Dragoncrest", LOOT_SLOT_TRINKET, AFF_DEF, 3, AFF_MDEF, 3 },
   { "Crimson Amber", LOOT_SLOT_TRINKET, AFF_HP, 5, AFF_VIT, 2 },
   { "Sapphire", LOOT_SLOT_TRINKET, AFF_SP, 4, AFF_NONE, 0 },
+  { "Ruby", LOOT_SLOT_TRINKET, AFF_CRIT, 0, AFF_NONE, 0 },
 };
 
 static const char *const rarity_names[RARITY_COUNT] = {
@@ -223,6 +224,8 @@ void loot_gear_totals(uint16_t *t) BANKED {
       gem_item_hp_bonus(it->base));
     t[AFF_SP] = cap16((uint32_t)t[AFF_SP] +
       gem_item_sp_bonus(it->base));
+    t[AFF_CRIT] = cap16((uint32_t)t[AFF_CRIT] +
+      gem_item_crit_bonus(it->base));
     t[b->implicit] = cap16((uint32_t)t[b->implicit] + implicit_value(it));
     if (b->bonus && b->bonus_val)
       t[b->bonus] = cap16((uint32_t)t[b->bonus] + b->bonus_val);
