@@ -19,6 +19,7 @@
 #include "progress.h"
 #include "rune_rules.h"
 #include "gem_rules.h"
+#include "equipment_passives.h"
 #include "skills.h"
 #include "sound.h"
 #include "stats.h"
@@ -210,22 +211,15 @@ void loot_gear_totals(uint16_t *t) BANKED {
     if (!valid(it))
       continue;
     const LootBase *b = &loot_bases[it->base];
-    t[AFF_REGEN] = cap16((uint32_t)t[AFF_REGEN] +
-      rune_hp_regen_bonus(it->base));
-    t[AFF_CDR] = cap16((uint32_t)t[AFF_CDR] +
-      rune_cdr_bonus(it->base));
-    t[AFF_SP] = cap16((uint32_t)t[AFF_SP] +
-      rune_max_sp_bonus(it->base));
-    t[AFF_DEF] = cap16((uint32_t)t[AFF_DEF] +
-      gem_item_def_bonus(it->base));
-    t[AFF_MDEF] = cap16((uint32_t)t[AFF_MDEF] +
-      gem_item_mdef_bonus(it->base));
-    t[AFF_HP] = cap16((uint32_t)t[AFF_HP] +
-      gem_item_hp_bonus(it->base));
-    t[AFF_SP] = cap16((uint32_t)t[AFF_SP] +
-      gem_item_sp_bonus(it->base));
-    t[AFF_CRIT] = cap16((uint32_t)t[AFF_CRIT] +
-      gem_item_crit_bonus(it->base));
+    EquipmentPassives passive;
+    equipment_passives_for_item(it->base, &passive);
+    t[AFF_REGEN] = cap16((uint32_t)t[AFF_REGEN] + passive.regen);
+    t[AFF_CDR] = cap16((uint32_t)t[AFF_CDR] + passive.cdr);
+    t[AFF_SP] = cap16((uint32_t)t[AFF_SP] + passive.sp);
+    t[AFF_DEF] = cap16((uint32_t)t[AFF_DEF] + passive.def);
+    t[AFF_MDEF] = cap16((uint32_t)t[AFF_MDEF] + passive.mdef);
+    t[AFF_HP] = cap16((uint32_t)t[AFF_HP] + passive.hp);
+    t[AFF_CRIT] = cap16((uint32_t)t[AFF_CRIT] + passive.crit);
     t[b->implicit] = cap16((uint32_t)t[b->implicit] + implicit_value(it));
     if (b->bonus && b->bonus_val)
       t[b->bonus] = cap16((uint32_t)t[b->bonus] + b->bonus_val);
