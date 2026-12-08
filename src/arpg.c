@@ -1078,6 +1078,9 @@ static void update_enemy_bolt(void) {
       if (dealt && encounter.monsters[m->slot].type == MONSTER_MINDFLAYER &&
         (rand() & 3) == 0 && !debug_god_mode)
         hero_stun = 40;
+      if (dealt && m->affix == ELITE_AFFIX_VENOMOUS &&
+        (rand() & 3) == 0 && !debug_god_mode)
+        hero_poison = elite_affix_poison_duration(150, m->affix);
       ebolt.active = false;
     } else if (map_attr_at(ebolt.x, ebolt.y) == MAP_WALL || !ebolt.range) {
       ebolt.active = false;
@@ -1195,7 +1198,7 @@ static void resolve_attack(Mob *m) {
       (mon->type == MONSTER_ZOMBIE || mon->type == MONSTER_GELATINOUS_CUBE ||
         m->affix == ELITE_AFFIX_VENOMOUS) &&
       (rand() & 3) == 0 && !debug_god_mode)
-      hero_poison = 150;
+      hero_poison = elite_affix_poison_duration(150, m->affix);
   } else {
     play_sound(sfx_miss);
   }
