@@ -23,6 +23,12 @@ int main(void) {
   assert(elite_affix_leech(4, ELITE_AFFIX_LEECHING) == 0);
   assert(elite_affix_leech(100, ELITE_AFFIX_VENOMOUS) == 0);
 
+  /* Venomous poison lasts 50% longer; other affixes keep base duration. */
+  assert(elite_affix_poison_duration(150, ELITE_AFFIX_VENOMOUS) == 225);
+  assert(elite_affix_poison_duration(150, ELITE_AFFIX_NONE) == 150);
+  assert(elite_affix_poison_duration(200, ELITE_AFFIX_VENOMOUS) == 255);
+  assert(elite_affix_poison_duration(255, ELITE_AFFIX_VENOMOUS) == 255);
+
   assert(elite_affix_title(ELITE_AFFIX_BERSERKER)[0] == 'B');
   assert(elite_affix_title(ELITE_AFFIX_IRONHIDE)[0] == 'I');
   assert(elite_affix_title(ELITE_AFFIX_VENOMOUS)[0] == 'V');
