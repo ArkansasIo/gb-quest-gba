@@ -4,6 +4,14 @@
 
 int main(void) {
   assert(ELITE_AFFIX_COUNT == 5);
+  assert(champion_affix_attack(100, ELITE_AFFIX_BERSERKER,
+    ELITE_AFFIX_LEECHING) == 125);
+  assert(champion_affix_attack(65535, ELITE_AFFIX_BERSERKER,
+    ELITE_AFFIX_BERSERKER) == 65535);
+  assert(champion_affix_defense(100, ELITE_AFFIX_IRONHIDE,
+    ELITE_AFFIX_VENOMOUS) == 125);
+  assert(champion_affix_defense(65535, ELITE_AFFIX_IRONHIDE,
+    ELITE_AFFIX_IRONHIDE) == 65535);
 
   /* Berserker trades a faster cadence for stronger attacks. */
   assert(elite_affix_attack(100, ELITE_AFFIX_BERSERKER) == 125);
