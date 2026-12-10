@@ -13,10 +13,22 @@ typedef enum EliteAffix {
   ELITE_AFFIX_COUNT
 } EliteAffix;
 
+static uint16_t champion_affix_attack(uint16_t value, uint8_t first, uint8_t second) {
+  uint32_t scaled = elite_affix_attack(value, first);
+  scaled = elite_affix_attack(scaled > 65535UL ? 65535U : (uint16_t)scaled, second);
+  return scaled > 65535UL ? 65535U : (uint16_t)scaled;
+}
+
 static uint16_t elite_affix_attack(uint16_t value, uint8_t affix) {
   uint32_t scaled = value;
   if (affix == ELITE_AFFIX_BERSERKER)
     scaled += scaled / 4;
+  return scaled > 65535UL ? 65535U : (uint16_t)scaled;
+}
+
+static uint16_t champion_affix_defense(uint16_t value, uint8_t first, uint8_t second) {
+  uint32_t scaled = elite_affix_defense(value, first);
+  scaled = elite_affix_defense(scaled > 65535UL ? 65535U : (uint16_t)scaled, second);
   return scaled > 65535UL ? 65535U : (uint16_t)scaled;
 }
 
