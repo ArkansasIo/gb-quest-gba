@@ -144,6 +144,7 @@ typedef enum FxType {
   FX_NOVA,
   FX_ICON,
   FX_SPARK,
+  FX_TELEGRAPH,
 } FxType;
 
 Mob mobs[MAX_MOBS];
@@ -171,6 +172,7 @@ static int8_t fx_y;
 static Direction fx_dir;
 static uint8_t fx_tile;
 static uint8_t fx_pal;
+static uint8_t fx_radius;
 
 static uint8_t pop_t;
 static int16_t pop_x;
@@ -316,6 +318,13 @@ static void fx_icon(uint8_t tile, uint8_t pal) {
   fx_pal = pal;
 }
 
+/** Shows the actual phase-scaled slam radius during a boss windup. */
+static void fx_slam_telegraph(const Mob *m) {
+  const uint8_t base_radius = boss_phase_slam_radius(m->phase);
+  fx_start(FX_TELEGRAPH, m->x, m->y, DOWN);
+  fx_radius = arc_boss_slam_radius(base_radius, m->arc_stage);
+}
+
 /**
  * Shows a damage number. Values of 1000+ show as thousands with a "K".
  */
@@ -421,6 +430,31 @@ static void update_fx(void) {
     move_sprite(SPR_FX + 2, sx - r, sy + 8 + r);
     if (count == 4)
       move_sprite(SPR_FX + 3, sx + 8 + r, sy + 8 + r);
+    break;
+  }
+  case FX_TELEGRAPH: {
+    if (!to_screen(fx_x, fx_y, 0, 0, &sx, &sy)) {
+      fx_type = FX_NONE;
+      break;
+    }
+    const int16_t cx = (int16_t)sx + 8;
+    const int16_t cy = (int16_t)sy + 8;
+    const int16_t offset = (int16_t)fx_radius * 16;
+    const int16_t px[4] = { cx - 4, cx + offset - 4,
+      cx - 4, cx - offset - 4 };
+    const int16_t py[4] = { cy - offset - 4, cy - 4,
+      cy + offset - 4, cy - 4 };
+    const uint8_t prop = PROP_BANK1 | ((tick & 8) ? PAL_POP : PAL_FX);
+    for (uint8_t k = 0; k < count; k++) {
+      if (px[k] < 1 || px[k] > 167 || py[k] < 1 || py[k] > 159) {
+        move_sprite(SPR_FX + k, 0, 0);
+        continue;
+      }
+      set_sprite_tile(SPR_FX + k, T_RING);
+      set_sprite_prop(SPR_FX + k, prop |
+        ((k & 1) ? PROP_FLIPX : 0) | ((k & 2) ? PROP_FLIPY : 0));
+      move_sprite(SPR_FX + k, (uint8_t)px[k], (uint8_t)py[k]);
+    }
     break;
   }
   case FX_ICON:
@@ -1270,8 +1304,11 @@ static void update_mob(Mob *m) {
       const uint8_t base_period = m->rank == 2 ?
         boss_phase_slam_period(m->phase) : 3;
       const uint8_t period = arc_boss_slam_period(base_period, m->arc_stage);
-      if (m->attacks % period == period - 1)
+      if (m->attacks % period == period - 1) {
         windup += 14;
+        if (m->rank == 2)
+          fx_slam_telegraph(m);
+      }
     }
     begin_attack(m, mob_windup(m, windup));
     return;
