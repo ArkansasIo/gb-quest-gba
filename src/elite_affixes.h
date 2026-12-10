@@ -27,6 +27,15 @@ static uint16_t elite_affix_defense(uint16_t value, uint8_t affix) {
   return scaled > 65535UL ? 65535U : (uint16_t)scaled;
 }
 
+/* Select one of the three affixes other than the primary affix.
+ * roll is reduced modulo three so callers can use a small RNG value. */
+static uint8_t champion_second_affix(uint8_t first, uint8_t roll) {
+  if (first < ELITE_AFFIX_BERSERKER || first > ELITE_AFFIX_LEECHING)
+    return ELITE_AFFIX_NONE;
+  return (uint8_t)(ELITE_AFFIX_BERSERKER +
+    ((first - ELITE_AFFIX_BERSERKER + 1 + (roll % 3)) % 4));
+}
+
 /* Apply each affix sequentially with saturation after each 16-bit stat step. */
 static uint16_t champion_affix_attack(uint16_t value, uint8_t first,
   uint8_t second) {
