@@ -106,7 +106,8 @@ typedef struct Mob {
   Direction dir;
   uint8_t kind;
   uint8_t rank;      // 0 normal, 1 elite, 2 boss
-  uint8_t affix;     // one compact combat modifier for elite monsters
+  uint8_t affix;     // primary compact combat modifier
+  uint8_t affix2;    // optional second modifier for champions
   uint8_t phase;     // 0 normal/elite, 1-4 boss HP phases
   uint8_t arc_stage;  // 0 ordinary boss, 1-3 final-raid arc-boss stages
   uint8_t transition; // invulnerable frames between arc-boss stages
@@ -507,7 +508,7 @@ static void draw_hud(void) {
     }
     for (uint8_t k = 0; k < MAX_MOBS; k++) {
       if (mobs[k].active && mobs[k].rank == 1) {
-        strncpy(buf, elite_affix_title(mobs[k].affix), 20);
+        strncpy(buf, (mobs[k].affix2 ? "Champion Elite" : elite_affix_title(mobs[k].affix)), 20);
         buf[20] = 0;
         core.draw_text(VRAM_WINDOW, buf, 20);
         hud_dirty = false;
@@ -643,7 +644,8 @@ static uint8_t move_delay(const Mob *m) {
   if (m->rank == 2)
     d = boss_phase_move_delay(d, m->phase);
   d = arc_boss_stage_move_delay(d, m->arc_stage);
-  return elite_affix_delay(d, m->affix);
+  d = elite_affix_delay(d, m->affix);
+  return elite_affix_delay(d, m->affix2);
 }
 
 static uint8_t attack_delay(const Mob *m) {
@@ -733,8 +735,13 @@ void arpg_begin_encounter(void) BANKED {
     m->transition = 0;
     m->world_boss = world_boss && k == 0;
     m->affix = ELITE_AFFIX_NONE;
+    m->affix2 = ELITE_AFFIX_NONE;
     if (m->rank == 1) {
       m->affix = (uint8_t)(ELITE_AFFIX_BERSERKER + (rand() & 3));
+      if ((rand() & 3) == 0) {
+        m->affix2 = (uint8_t)(ELITE_AFFIX_BERSERKER +
+          (m->affix % 4));
+      }
       if (boss_title_timer < 90)
         boss_title_timer = 90;
     }
@@ -761,9 +768,9 @@ void arpg_begin_encounter(void) BANKED {
     }
     mon->max_hp = st.hp;
     mon->hp = st.hp;
-    m->atk = elite_affix_attack(st.atk, m->affix);
-    m->def = elite_affix_defense(st.def, m->affix);
-    m->mdef = elite_affix_defense(st.mdef, m->affix);
+    m->atk = champion_affix_attack(st.atk, m->affix, m->affix2);
+    m->def = champion_affix_defense(st.def, m->affix, m->affix2);
+    m->mdef = champion_affix_defense(st.mdef, m->affix, m->affix2);
 
     m->move_cd = elite_affix_delay(20 + count * 10, m->affix);
     m->atk_cd = elite_affix_delay(40, m->affix);
@@ -845,7 +852,8 @@ static uint16_t hurt_hero(uint16_t raw, bool magic) {
 
 static uint16_t hurt_hero_from_mob(Mob *m, uint16_t raw, bool magic) {
   const uint16_t dealt = hurt_hero(raw, magic);
-  const uint16_t healed = elite_affix_leech(dealt, m->affix);
+  const uint16_t healed = elite_affix_leech(dealt, m->affix) +
+    elite_affix_leech(dealt, m->affix2);
   if (healed) {
     Monster *mon = encounter.monsters + m->slot;
     if (mon->hp < mon->max_hp) {
@@ -1193,7 +1201,8 @@ static void resolve_attack(Mob *m) {
     const uint16_t dealt = hurt_hero_from_mob(m, monster_damage(m), false);
     if (dealt &&
       (mon->type == MONSTER_ZOMBIE || mon->type == MONSTER_GELATINOUS_CUBE ||
-        m->affix == ELITE_AFFIX_VENOMOUS) &&
+        (m->affix == ELITE_AFFIX_VENOMOUS ||
+        m->affix2 == ELITE_AFFIX_VENOMOUS)) &&
       (rand() & 3) == 0 && !debug_god_mode)
       hero_poison = 150;
   } else {
