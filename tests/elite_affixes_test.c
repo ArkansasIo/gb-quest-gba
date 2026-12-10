@@ -4,6 +4,22 @@
 
 int main(void) {
   assert(ELITE_AFFIX_COUNT == 5);
+  /* Every primary affix must yield three distinct valid secondary choices. */
+  {
+    uint8_t first;
+    uint8_t roll;
+    for (first = ELITE_AFFIX_BERSERKER;
+         first <= ELITE_AFFIX_LEECHING; first++) {
+      for (roll = 0; roll < 3; roll++) {
+        uint8_t second = champion_second_affix(first, roll);
+        assert(second >= ELITE_AFFIX_BERSERKER);
+        assert(second <= ELITE_AFFIX_LEECHING);
+        assert(second != first);
+      }
+    }
+  }
+  assert(champion_second_affix(ELITE_AFFIX_NONE, 0) == ELITE_AFFIX_NONE);
+  assert(champion_second_affix(ELITE_AFFIX_COUNT, 1) == ELITE_AFFIX_NONE);
   assert(champion_affix_attack(100, ELITE_AFFIX_BERSERKER,
     ELITE_AFFIX_LEECHING) == 125);
   assert(champion_affix_attack(65535, ELITE_AFFIX_BERSERKER,

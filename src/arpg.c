@@ -739,8 +739,8 @@ void arpg_begin_encounter(void) BANKED {
     if (m->rank == 1) {
       m->affix = (uint8_t)(ELITE_AFFIX_BERSERKER + (rand() & 3));
       if ((rand() & 3) == 0) {
-        m->affix2 = (uint8_t)(ELITE_AFFIX_BERSERKER +
-          (m->affix % 4));
+        m->affix2 = champion_second_affix(m->affix,
+          (uint8_t)(rand() % 3));
       }
       if (boss_title_timer < 90)
         boss_title_timer = 90;
