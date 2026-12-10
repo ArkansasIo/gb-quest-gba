@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* One compact affix is stored per elite Mob instance. */
+/* Two one-byte affix IDs fit in each elite Mob instance. */
 typedef enum EliteAffix {
   ELITE_AFFIX_NONE,
   ELITE_AFFIX_BERSERKER,
@@ -13,22 +13,10 @@ typedef enum EliteAffix {
   ELITE_AFFIX_COUNT
 } EliteAffix;
 
-static uint16_t champion_affix_attack(uint16_t value, uint8_t first, uint8_t second) {
-  uint32_t scaled = elite_affix_attack(value, first);
-  scaled = elite_affix_attack(scaled > 65535UL ? 65535U : (uint16_t)scaled, second);
-  return scaled > 65535UL ? 65535U : (uint16_t)scaled;
-}
-
 static uint16_t elite_affix_attack(uint16_t value, uint8_t affix) {
   uint32_t scaled = value;
   if (affix == ELITE_AFFIX_BERSERKER)
     scaled += scaled / 4;
-  return scaled > 65535UL ? 65535U : (uint16_t)scaled;
-}
-
-static uint16_t champion_affix_defense(uint16_t value, uint8_t first, uint8_t second) {
-  uint32_t scaled = elite_affix_defense(value, first);
-  scaled = elite_affix_defense(scaled > 65535UL ? 65535U : (uint16_t)scaled, second);
   return scaled > 65535UL ? 65535U : (uint16_t)scaled;
 }
 
@@ -37,6 +25,19 @@ static uint16_t elite_affix_defense(uint16_t value, uint8_t affix) {
   if (affix == ELITE_AFFIX_IRONHIDE)
     scaled += scaled / 4;
   return scaled > 65535UL ? 65535U : (uint16_t)scaled;
+}
+
+/* Apply each affix sequentially with saturation after each 16-bit stat step. */
+static uint16_t champion_affix_attack(uint16_t value, uint8_t first,
+  uint8_t second) {
+  value = elite_affix_attack(value, first);
+  return elite_affix_attack(value, second);
+}
+
+static uint16_t champion_affix_defense(uint16_t value, uint8_t first,
+  uint8_t second) {
+  value = elite_affix_defense(value, first);
+  return elite_affix_defense(value, second);
 }
 
 static uint8_t elite_affix_delay(uint8_t frames, uint8_t affix) {
