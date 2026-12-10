@@ -2600,9 +2600,12 @@ void update_world_map(void) NONBANKED {
   if (map_state == MAP_STATE_START_BATTLE) {
     if (!update_timer(battle_wait_timer))
       return;
-    map_state = MAP_STATE_INACTIVE;
-    DISPLAY_OFF;
-    init_battle();
+    /* Legacy transition state now enters the same real-time map combat
+     * controller as every other encounter. Keep the short transition delay,
+     * but never open the turn-based battle screen. */
+    map_state = MAP_STATE_WAITING;
+    hero_state = HERO_STILL;
+    arpg_begin_encounter();
   } else {
     update_map();
     if (arpg_credits_pending && map_state == MAP_STATE_WAITING) {
