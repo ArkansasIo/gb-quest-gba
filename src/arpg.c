@@ -455,8 +455,6 @@ static void update_fx(void) {
         ((k & 1) ? PROP_FLIPX : 0) | ((k & 2) ? PROP_FLIPY : 0));
       move_sprite(SPR_FX + k, (uint8_t)px[k], (uint8_t)py[k]);
     }
-    if (count < 4)
-      hide_spr(SPR_FX + count, 4 - count);
     break;
   }
   case FX_ICON:
