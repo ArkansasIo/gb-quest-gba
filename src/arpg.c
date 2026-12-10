@@ -772,8 +772,9 @@ void arpg_begin_encounter(void) BANKED {
     m->def = champion_affix_defense(st.def, m->affix, m->affix2);
     m->mdef = champion_affix_defense(st.mdef, m->affix, m->affix2);
 
-    m->move_cd = elite_affix_delay(20 + count * 10, m->affix);
-    m->atk_cd = elite_affix_delay(40, m->affix);
+    m->move_cd = elite_affix_delay(
+      elite_affix_delay(20 + count * 10, m->affix), m->affix2);
+    m->atk_cd = elite_affix_delay(elite_affix_delay(40, m->affix), m->affix2);
     m->palette = count == 2 ? 3 : 6 + count;
     m->tile_root = 0x20 + 0x20 * count;
 
@@ -1083,6 +1084,10 @@ static void update_enemy_bolt(void) {
     if (hero_occupies(ebolt.x, ebolt.y)) {
       Mob *m = mobs + ebolt_mob;
       const uint16_t dealt = hurt_hero_from_mob(m, monster_damage(m), true);
+      if (dealt && (m->affix == ELITE_AFFIX_VENOMOUS ||
+        m->affix2 == ELITE_AFFIX_VENOMOUS) &&
+        (rand() & 3) == 0 && !debug_god_mode)
+        hero_poison = 150;
       if (dealt && encounter.monsters[m->slot].type == MONSTER_MINDFLAYER &&
         (rand() & 3) == 0 && !debug_god_mode)
         hero_stun = 40;
