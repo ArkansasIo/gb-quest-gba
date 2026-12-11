@@ -1229,7 +1229,7 @@ static void resolve_attack(Mob *m) {
       (mon->type == MONSTER_ZOMBIE || mon->type == MONSTER_GELATINOUS_CUBE ||
         m->affix == ELITE_AFFIX_VENOMOUS) &&
       (rand() & 3) == 0 && !debug_god_mode)
-      hero_poison = 150;
+      hero_poison = elite_affix_poison_duration(150, m->affix);
   } else {
     play_sound(sfx_miss);
   }

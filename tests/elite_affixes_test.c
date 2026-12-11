@@ -28,5 +28,11 @@ int main(void) {
   assert(elite_affix_title(ELITE_AFFIX_VENOMOUS)[0] == 'V');
   assert(elite_affix_title(ELITE_AFFIX_LEECHING)[0] == 'L');
   assert(elite_affix_title(ELITE_AFFIX_NONE)[0] == 'E');
+
+  /* Venomous elites extend the poison window with uint8_t saturation. */
+  assert(elite_affix_poison_duration(150, ELITE_AFFIX_VENOMOUS) == 225);
+  assert(elite_affix_poison_duration(150, ELITE_AFFIX_NONE) == 150);
+  assert(elite_affix_poison_duration(200, ELITE_AFFIX_VENOMOUS) == 255);
+  assert(elite_affix_poison_duration(0, ELITE_AFFIX_VENOMOUS) == 0);
   return 0;
 }
