@@ -1395,6 +1395,48 @@ static void facing_tile(int8_t *x, int8_t *y) {
   step_dir(hero_direction, x, y);
 }
 
+/**
+ * Zelda-style short sword arc: the tile directly ahead and the two
+ * forward-diagonal tiles. The three checks are bounded and use the existing
+ * one-tile Mob lookup, so no extra combat state or sprite slots are needed.
+ */
+static bool hit_front_arc(uint16_t power, bool magic, uint8_t stun) {
+  const int8_t hx = hero_x();
+  const int8_t hy = hero_y();
+  int8_t tx[3];
+  int8_t ty[3];
+  tx[0] = hx;
+  ty[0] = hy;
+  step_dir(hero_direction, &tx[0], &ty[0]);
+
+  switch (hero_direction) {
+  case UP:
+  case DOWN:
+    tx[1] = tx[0] - 1;
+    tx[2] = tx[0] + 1;
+    ty[1] = ty[0];
+    ty[2] = ty[0];
+    break;
+  case LEFT:
+  case RIGHT:
+    tx[1] = tx[0];
+    tx[2] = tx[0];
+    ty[1] = ty[0] - 1;
+    ty[2] = ty[0] + 1;
+    break;
+  }
+
+  bool hit = false;
+  for (uint8_t k = 0; k < 3; k++) {
+    Mob *m = mob_at(tx[k], ty[k]);
+    if (m) {
+      hit_mob(m, power, magic, stun);
+      hit = true;
+    }
+  }
+  return hit;
+}
+
 static void basic_attack(void) {
   // 24 frames at 0% attack speed, down to 8 frames at 100%.
   atk_cd = 24 - (uint8_t)((uint16_t)hs.aspd * 16 / 100);
@@ -1412,10 +1454,7 @@ static void basic_attack(void) {
   }
 
   fx_start(FX_SLASH, tx, ty, hero_direction);
-  Mob *m = mob_at(tx, ty);
-  if (m)
-    hit_mob(m, 100, false, 0);
-  else
+  if (!hit_front_arc(100, false, 0))
     play_sound(sfx_miss);
 }
 
@@ -1445,10 +1484,8 @@ static bool cast_skill(uint8_t k) {
   case SK_STRIKE:
   case SK_STUN: {
     fx_start(FX_SLASH, tx, ty, hero_direction);
-    Mob *m = mob_at(tx, ty);
-    if (m)
-      hit_mob(m, s.power, magic, s.kind == SK_STUN ? 110 : 0);
-    else
+    if (!hit_front_arc(s.power, magic,
+        s.kind == SK_STUN ? 110 : 0))
       play_sound(sfx_melee_attack);
     break;
   }
