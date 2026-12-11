@@ -1181,6 +1181,13 @@ static void resolve_attack(Mob *m) {
   const int8_t dx = hero_x() - m->x;
   const int8_t dy = hero_y() - m->y;
   const uint8_t dist = absi(dx) + absi(dy);
+  /* Attacks use the direction captured by begin_attack(). Moving around the
+   * monster during its telegraph can therefore evade a frontal strike. */
+  const bool in_front =
+    (m->dir == UP && dy < 0 && dx == 0) ||
+    (m->dir == DOWN && dy > 0 && dx == 0) ||
+    (m->dir == LEFT && dx < 0 && dy == 0) ||
+    (m->dir == RIGHT && dx > 0 && dy == 0);
   const Monster *mon = encounter.monsters + m->slot;
   m->attacks++;
   m->atk_cd = attack_delay(m);
@@ -1214,7 +1221,7 @@ static void resolve_attack(Mob *m) {
     const uint8_t base_range = m->rank == 2 ?
       boss_phase_breath_range(m->phase) : 3;
     const uint8_t range = arc_boss_breath_range(base_range, m->arc_stage);
-    if ((dx == 0 || dy == 0) && dist <= range && dist > 1) {
+    if (in_front && dist <= range && dist > 1) {
       fx_start(FX_NOVA, hero_x(), hero_y(), DOWN);
       hurt_hero_from_mob(m, cap16((uint32_t)monster_damage(m) * 3 / 2), true);
       return;
@@ -1223,7 +1230,7 @@ static void resolve_attack(Mob *m) {
   }
   }
 
-  if (dist == 1) {
+  if (dist == 1 && in_front) {
     const uint16_t dealt = hurt_hero_from_mob(m, monster_damage(m), false);
     if (dealt &&
       (mon->type == MONSTER_ZOMBIE || mon->type == MONSTER_GELATINOUS_CUBE ||
