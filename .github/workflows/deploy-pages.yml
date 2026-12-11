@@ -1,4 +1,4 @@
-name: Build and deploy GB-Quest GBA to GitHub Pages
+name: Build and deploy Labyrinth of the Dragon
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -27,28 +27,50 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Install Node dependencies
+        run: npm ci
 
-      - name: Install build dependencies
+      - name: Install GBDK-2020
+        shell: bash
         run: |
-          npm install
-          python -m pip install --upgrade pip
-          python -m pip install Pillow numpy
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gbdk"
+          curl -fL --retry 3 \
+            https://github.com/gbdk-2020/gbdk-2020/releases/download/4.6.0/gbdk-linux64.tar.gz \
+            -o "$RUNNER_TEMP/gbdk.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gbdk.tar.gz" -C "$RUNNER_TEMP/gbdk"
+          LCC_PATH="$(find "$RUNNER_TEMP/gbdk" -type f -path '*/bin/lcc' -print -quit)"
+          if [ -z "$LCC_PATH" ]; then
+            echo "GBDK lcc compiler was not found after extraction."
+            find "$RUNNER_TEMP/gbdk" -maxdepth 4 -type d -print
+            exit 1
+          fi
+          GBDK_ROOT="$(dirname "$(dirname "$LCC_PATH")")"
+          echo "GBDK_HOME=$GBDK_ROOT/" >> "$GITHUB_ENV"
+          echo "$GBDK_ROOT/bin" >> "$GITHUB_PATH"
+          "$LCC_PATH" -v
 
-      - name: Build browser game
-        run: python3 tools/build.py
+      - name: Build Game Boy Color ROM
+        run: |
+          set -euo pipefail
+          make clean
+          make
 
-      - name: Assemble Pages site
+      - name: Verify ROM output
+        run: |
+          test -s LabyrinthOfTheDragon.gbc
+          file LabyrinthOfTheDragon.gbc
+
+      - name: Assemble GitHub Pages site
         run: |
           mkdir -p _site
-          cp dist/gbquest-fullscreen.html _site/index.html
+          cp site/index.html _site/index.html
+          cp LabyrinthOfTheDragon.gbc _site/LabyrinthOfTheDragon.gbc
           touch _site/.nojekyll
           test -s _site/index.html
+          test -s _site/LabyrinthOfTheDragon.gbc
 
-      - name: Configure Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
