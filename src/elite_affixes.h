@@ -40,6 +40,14 @@ static uint16_t elite_affix_leech(uint16_t damage, uint8_t affix) {
   return affix == ELITE_AFFIX_LEECHING ? damage / 5 : 0;
 }
 
+/* Venomous attacks extend the standard poison duration by 50%. */
+static uint8_t elite_affix_poison_duration(uint8_t base, uint8_t affix) {
+  uint16_t duration = base;
+  if (affix == ELITE_AFFIX_VENOMOUS)
+    duration += duration / 2;
+  return duration > 255U ? 255U : (uint8_t)duration;
+}
+
 static const char *elite_affix_title(uint8_t affix) {
   switch (affix) {
   case ELITE_AFFIX_BERSERKER: return "Berserker Elite";
