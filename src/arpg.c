@@ -145,6 +145,7 @@ typedef enum FxType {
   FX_ICON,
   FX_SPARK,
   FX_TELEGRAPH,
+  FX_BREATH,
 } FxType;
 
 Mob mobs[MAX_MOBS];
@@ -325,6 +326,14 @@ static void fx_slam_telegraph(const Mob *m) {
   fx_radius = arc_boss_slam_radius(base_radius, m->arc_stage);
 }
 
+/** Marks the locked lane of a dragon breath attack during its windup. */
+static void fx_breath_telegraph(const Mob *m) {
+  const uint8_t base_range = m->rank == 2 ?
+    boss_phase_breath_range(m->phase) : 3;
+  fx_start(FX_BREATH, m->x, m->y, m->dir);
+  fx_radius = arc_boss_breath_range(base_range, m->arc_stage);
+}
+
 /**
  * Shows a damage number. Values of 1000+ show as thousands with a "K".
  */
@@ -454,6 +463,22 @@ static void update_fx(void) {
       set_sprite_prop(SPR_FX + k, prop |
         ((k & 1) ? PROP_FLIPX : 0) | ((k & 2) ? PROP_FLIPY : 0));
       move_sprite(SPR_FX + k, (uint8_t)px[k], (uint8_t)py[k]);
+    }
+    break;
+  }
+  case FX_BREATH: {
+    int8_t tx = fx_x, ty = fx_y;
+    const uint8_t pulse = PROP_BANK1 | ((tick & 4) ? PAL_POP : PAL_GREEN);
+    step_dir(fx_dir, &tx, &ty);
+    for (uint8_t k = 0; k < count; k++) {
+      step_dir(fx_dir, &tx, &ty);
+      if (k + 2 > fx_radius || !to_screen(tx, ty, 0, 0, &sx, &sy)) {
+        move_sprite(SPR_FX + k, 0, 0);
+        continue;
+      }
+      set_sprite_tile(SPR_FX + k, T_RING);
+      set_sprite_prop(SPR_FX + k, pulse);
+      move_sprite(SPR_FX + k, sx + 4, sy + 4);
     }
     break;
   }
@@ -993,8 +1018,11 @@ static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
 
   if (stun)
     m->stun = m->rank == 2 ? stun / 3 : stun;
-  if (m->windup && m->rank != 2)
+  if (m->windup && m->rank != 2) {
     m->windup = 0;
+    if (m->kind == AI_BREATH && fx_type == FX_BREATH)
+      fx_type = FX_NONE;
+  }
 
   // Knockback (not bosses).
   if (m->rank != 2 && m->px == 0 && m->py == 0) {
@@ -1169,6 +1197,8 @@ static void step_toward(Mob *m, int8_t dx, int8_t dy, bool align) {
 static void begin_attack(Mob *m, uint8_t windup) {
   m->windup = windup;
   m->dir = dir_toward(hero_x() - m->x, hero_y() - m->y);
+  if (m->kind == AI_BREATH)
+    fx_breath_telegraph(m);
 }
 
 static uint8_t mob_windup(const Mob *m, uint8_t frames) {
@@ -1178,6 +1208,8 @@ static uint8_t mob_windup(const Mob *m, uint8_t frames) {
 }
 
 static void resolve_attack(Mob *m) {
+  if (m->kind == AI_BREATH && fx_type == FX_BREATH)
+    fx_type = FX_NONE;
   const int8_t dx = hero_x() - m->x;
   const int8_t dy = hero_y() - m->y;
   const uint8_t dist = absi(dx) + absi(dy);
@@ -1214,7 +1246,12 @@ static void resolve_attack(Mob *m) {
     const uint8_t base_range = m->rank == 2 ?
       boss_phase_breath_range(m->phase) : 3;
     const uint8_t range = arc_boss_breath_range(base_range, m->arc_stage);
-    if ((dx == 0 || dy == 0) && dist <= range && dist > 1) {
+    const bool in_lane =
+      (m->dir == UP && dx == 0 && dy < 0) ||
+      (m->dir == DOWN && dx == 0 && dy > 0) ||
+      (m->dir == LEFT && dy == 0 && dx < 0) ||
+      (m->dir == RIGHT && dy == 0 && dx > 0);
+    if (in_lane && dist <= range && dist > 1) {
       fx_start(FX_NOVA, hero_x(), hero_y(), DOWN);
       hurt_hero_from_mob(m, cap16((uint32_t)monster_damage(m) * 3 / 2), true);
       return;
