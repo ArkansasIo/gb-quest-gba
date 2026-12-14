@@ -469,9 +469,10 @@ static void update_fx(void) {
   case FX_BREATH: {
     int8_t tx = fx_x, ty = fx_y;
     const uint8_t pulse = PROP_BANK1 | ((tick & 4) ? PAL_POP : PAL_GREEN);
+    step_dir(fx_dir, &tx, &ty);
     for (uint8_t k = 0; k < 4; k++) {
       step_dir(fx_dir, &tx, &ty);
-      if (k + 1 > fx_radius || !to_screen(tx, ty, 0, 0, &sx, &sy)) {
+      if (k + 2 > fx_radius || !to_screen(tx, ty, 0, 0, &sx, &sy)) {
         move_sprite(SPR_FX + k, 0, 0);
         continue;
       }
