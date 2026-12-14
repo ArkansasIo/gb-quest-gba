@@ -1022,8 +1022,11 @@ static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
 
   if (stun)
     m->stun = m->rank == 2 ? stun / 3 : stun;
-  if (m->windup && m->rank != 2)
+  if (m->windup && m->rank != 2) {
     m->windup = 0;
+    if (m->kind == AI_BREATH && fx_type == FX_BREATH)
+      fx_type = FX_NONE;
+  }
 
   // Knockback (not bosses).
   if (m->rank != 2 && m->px == 0 && m->py == 0) {
