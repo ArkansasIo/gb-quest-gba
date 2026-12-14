@@ -476,10 +476,6 @@ static void update_fx(void) {
         move_sprite(SPR_FX + k, 0, 0);
         continue;
       }
-      if (k == 0) {
-        move_sprite(SPR_FX + k, 0, 0);
-        continue;
-      }
       set_sprite_tile(SPR_FX + k, T_RING);
       set_sprite_prop(SPR_FX + k, pulse);
       move_sprite(SPR_FX + k, sx + 4, sy + 4);
