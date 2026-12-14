@@ -1246,7 +1246,12 @@ static void resolve_attack(Mob *m) {
     const uint8_t base_range = m->rank == 2 ?
       boss_phase_breath_range(m->phase) : 3;
     const uint8_t range = arc_boss_breath_range(base_range, m->arc_stage);
-    if ((dx == 0 || dy == 0) && dist <= range && dist > 1) {
+    const bool in_lane =
+      (m->dir == UP && dx == 0 && dy < 0) ||
+      (m->dir == DOWN && dx == 0 && dy > 0) ||
+      (m->dir == LEFT && dy == 0 && dx < 0) ||
+      (m->dir == RIGHT && dy == 0 && dx > 0);
+    if (in_lane && dist <= range && dist > 1) {
       fx_start(FX_NOVA, hero_x(), hero_y(), DOWN);
       hurt_hero_from_mob(m, cap16((uint32_t)monster_damage(m) * 3 / 2), true);
       return;
