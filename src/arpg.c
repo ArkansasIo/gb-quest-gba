@@ -471,7 +471,7 @@ static void update_fx(void) {
     const uint8_t pulse = PROP_BANK1 | ((tick & 4) ? PAL_POP : PAL_GREEN);
     for (uint8_t k = 0; k < 4; k++) {
       step_dir(fx_dir, &tx, &ty);
-      if (k + 2 > fx_radius || !to_screen(tx, ty, 0, 0, &sx, &sy)) {
+      if (k + 1 > fx_radius || !to_screen(tx, ty, 0, 0, &sx, &sy)) {
         move_sprite(SPR_FX + k, 0, 0);
         continue;
       }
