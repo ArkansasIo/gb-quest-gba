@@ -1225,10 +1225,10 @@ static void resolve_attack(Mob *m) {
 
   if (dist == 1) {
     const uint16_t dealt = hurt_hero_from_mob(m, monster_damage(m), false);
-    if (dealt &&
-      (mon->type == MONSTER_ZOMBIE || mon->type == MONSTER_GELATINOUS_CUBE ||
-        m->affix == ELITE_AFFIX_VENOMOUS) &&
-      (rand() & 3) == 0 && !debug_god_mode)
+    const uint8_t innate_poisoner = mon->type == MONSTER_ZOMBIE ||
+      mon->type == MONSTER_GELATINOUS_CUBE;
+    if (dealt && !debug_god_mode &&
+      elite_affix_poison_proc(m->affix, innate_poisoner, rand()))
       hero_poison = 150;
   } else {
     play_sound(sfx_miss);

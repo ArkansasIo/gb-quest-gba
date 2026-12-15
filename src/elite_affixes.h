@@ -40,6 +40,11 @@ static uint16_t elite_affix_leech(uint16_t damage, uint8_t affix) {
   return affix == ELITE_AFFIX_LEECHING ? damage / 5 : 0;
 }
 
+/* One-in-four poison proc for Venomous elites and innate poisoners. */
+static uint8_t elite_affix_poison_proc(uint8_t affix, uint8_t innate, uint8_t roll) {
+  return (innate || affix == ELITE_AFFIX_VENOMOUS) && (roll & 3) == 0;
+}
+
 static const char *elite_affix_title(uint8_t affix) {
   switch (affix) {
   case ELITE_AFFIX_BERSERKER: return "Berserker Elite";
