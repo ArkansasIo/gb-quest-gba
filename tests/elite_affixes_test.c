@@ -5,6 +5,15 @@
 int main(void) {
   assert(ELITE_AFFIX_COUNT == 5);
 
+  /* Poison has a one-in-four proc chance for Venomous and innate poisoners. */
+  assert(elite_affix_poison_proc(ELITE_AFFIX_VENOMOUS, 0, 0));
+  assert(!elite_affix_poison_proc(ELITE_AFFIX_VENOMOUS, 0, 1));
+  assert(!elite_affix_poison_proc(ELITE_AFFIX_VENOMOUS, 0, 2));
+  assert(!elite_affix_poison_proc(ELITE_AFFIX_VENOMOUS, 0, 3));
+  assert(!elite_affix_poison_proc(ELITE_AFFIX_BERSERKER, 0, 0));
+  assert(elite_affix_poison_proc(ELITE_AFFIX_NONE, 1, 0));
+  assert(!elite_affix_poison_proc(ELITE_AFFIX_NONE, 1, 2));
+
   /* Berserker trades a faster cadence for stronger attacks. */
   assert(elite_affix_attack(100, ELITE_AFFIX_BERSERKER) == 125);
   assert(elite_affix_attack(100, ELITE_AFFIX_NONE) == 100);
