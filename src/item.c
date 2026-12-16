@@ -4,6 +4,7 @@
 
 #include "battle.effects.h"
 #include "encounter.h"
+#include "consumable_rules.h"
 #include "item.h"
 #include "strings.h"
 
@@ -41,15 +42,14 @@ static inline uint16_t item_heal(
   uint16_t factor,
   const char *format
 ) {
-  uint16_t h = factor * max;
-  h >>= 4;
-  uint16_t result = current + h;
+  uint16_t h = consumable_scaled_restore(current, max, factor);
+  uint16_t result = consumable_restore(current, max, h);
 
   sprintf(battle_pre_message, format, h);
   SKIP_POST_MSG;
   SFX_HEAL;
 
-  return result <= max ? result : max;
+  return result;
 }
 
 /**
