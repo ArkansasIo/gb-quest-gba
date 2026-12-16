@@ -10,6 +10,11 @@ int main(void) {
   assert(consumable_restore(0, 65535, 65535) == 65535);
   assert(consumable_restore(65530, 65535, 20) == 65535);
   assert(consumable_restore(10, 10, 0) == 10);
+  assert(consumable_scaled_restore(50, 100, 6) == 37);
+  assert(consumable_scaled_restore(95, 100, 6) == 5);
+  assert(consumable_scaled_restore(100, 100, 6) == 0);
+  assert(consumable_scaled_restore(0, 65535, 65535) == 65535);
+  assert(consumable_scaled_restore(65530, 65535, 65535) == 5);
   assert(consumable_elixir_needed(99, 100, 100, 100));
   assert(consumable_elixir_needed(100, 100, 99, 100));
   assert(consumable_elixir_needed(99, 100, 99, 100));
