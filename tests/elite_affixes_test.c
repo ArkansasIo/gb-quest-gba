@@ -23,6 +23,11 @@ int main(void) {
   assert(elite_affix_leech(4, ELITE_AFFIX_LEECHING) == 0);
   assert(elite_affix_leech(100, ELITE_AFFIX_VENOMOUS) == 0);
 
+  assert(elite_affix_can_be_knocked_back(ELITE_AFFIX_IRONHIDE) == 0);
+  assert(elite_affix_can_be_knocked_back(ELITE_AFFIX_BERSERKER) == 1);
+  assert(elite_affix_can_be_knocked_back(ELITE_AFFIX_VENOMOUS) == 1);
+  assert(elite_affix_can_be_knocked_back(ELITE_AFFIX_LEECHING) == 1);
+
   assert(elite_affix_title(ELITE_AFFIX_BERSERKER)[0] == 'B');
   assert(elite_affix_title(ELITE_AFFIX_IRONHIDE)[0] == 'I');
   assert(elite_affix_title(ELITE_AFFIX_VENOMOUS)[0] == 'V');

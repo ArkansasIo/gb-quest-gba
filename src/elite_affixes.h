@@ -40,6 +40,11 @@ static uint16_t elite_affix_leech(uint16_t damage, uint8_t affix) {
   return affix == ELITE_AFFIX_LEECHING ? damage / 5 : 0;
 }
 
+/* Ironhide elites hold their ground when struck by player attacks. */
+static uint8_t elite_affix_can_be_knocked_back(uint8_t affix) {
+  return affix != ELITE_AFFIX_IRONHIDE;
+}
+
 static const char *elite_affix_title(uint8_t affix) {
   switch (affix) {
   case ELITE_AFFIX_BERSERKER: return "Berserker Elite";
