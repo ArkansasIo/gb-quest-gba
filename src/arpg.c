@@ -997,7 +997,8 @@ static void hit_mob(Mob *m, uint16_t power, bool magic, uint8_t stun) {
     m->windup = 0;
 
   // Knockback (not bosses).
-  if (m->rank != 2 && m->px == 0 && m->py == 0) {
+  if (m->rank != 2 && elite_affix_can_be_knocked_back(m->affix) &&
+    m->px == 0 && m->py == 0) {
     int8_t nx = m->x, ny = m->y;
     step_dir(dir_toward(m->x - hero_x(), m->y - hero_y()), &nx, &ny);
     if (mob_can_enter(nx, ny)) {
