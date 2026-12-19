@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "loot.h"
+#include "loot_rules.h"
 #include "arpg.h"
 #include "consumable_rules.h"
 #include "item.h"
@@ -455,15 +456,21 @@ bool loot_buy(uint8_t idx, uint16_t level) BANKED {
 }
 
 uint32_t loot_forge_cost(uint8_t slot) BANKED {
-  const LootItem *it = loot_equip + slot;
-  if (slot >= LOOT_EQUIP_SLOTS || !valid(it) || it->upgrade >= LOOT_MAX_UPGRADE)
+  const LootItem *it;
+  if (!loot_slot_valid(slot, LOOT_EQUIP_SLOTS))
+    return 0;
+  it = loot_equip + slot;
+  if (!valid(it) || it->upgrade >= LOOT_MAX_UPGRADE)
     return 0;
   return (uint32_t)loot_item_value(it) * (it->upgrade + 1);
 }
 
 uint8_t loot_forge_chance(uint8_t slot) BANKED {
-  const LootItem *it = loot_equip + slot;
-  if (slot >= LOOT_EQUIP_SLOTS || !valid(it) || it->upgrade >= LOOT_MAX_UPGRADE)
+  const LootItem *it;
+  if (!loot_slot_valid(slot, LOOT_EQUIP_SLOTS))
+    return 0;
+  it = loot_equip + slot;
+  if (!valid(it) || it->upgrade >= LOOT_MAX_UPGRADE)
     return 0;
   return it->upgrade < 5 ? 100 : forge_chance[it->upgrade - 5];
 }
