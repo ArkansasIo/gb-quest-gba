@@ -34,8 +34,9 @@ static inline uint32_t world_boss_reward_xp(uint32_t base) {
 
 /* Saturating encounter accumulator: multi-kill rewards must never wrap XP. */
 static inline uint32_t world_boss_add_xp(uint32_t total, uint32_t reward) {
-  if (reward > 0xFFFFFFFFUL - total)
-    return 0xFFFFFFFFUL;
+  const uint32_t maximum = (uint32_t)0xFFFFFFFFUL;
+  if (reward > maximum - total)
+    return maximum;
   return total + reward;
 }
 
