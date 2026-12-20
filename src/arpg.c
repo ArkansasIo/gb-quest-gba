@@ -911,7 +911,7 @@ static void kill_mob(Mob *m) {
   uint32_t xp = monster_xp(m->level, mon->exp_tier, m->rank);
   if (m->world_boss)
     xp = world_boss_reward_xp(xp);
-  xp_gain += xp;
+  xp_gain = world_boss_add_xp(xp_gain, xp);
 
   quest_event(QUEST_EVENT_KILL, mon->type);
   if (m->rank == 1)
