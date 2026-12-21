@@ -12,6 +12,7 @@
 #include "loot.h"
 #include "arpg.h"
 #include "consumable_rules.h"
+#include "economy_rules.h"
 #include "item.h"
 #include "map.h"
 #include "player.h"
@@ -378,12 +379,11 @@ void loot_unequip(uint8_t slot) BANKED {
 }
 
 static void gain_gold(uint32_t g) {
-  loot_gold = loot_gold + g > GOLD_CAP ? GOLD_CAP : loot_gold + g;
+  loot_gold = economy_add_gold(loot_gold, g, GOLD_CAP);
 }
 
 void loot_add_gold(uint32_t g) BANKED {
-  g += (g * hs.gold_find) / 100;
-  gain_gold(g);
+  gain_gold(economy_gold_find_reward(g, hs.gold_find, GOLD_CAP));
 }
 
 void loot_sell(uint8_t idx) BANKED {
