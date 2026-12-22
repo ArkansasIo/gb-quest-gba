@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "loot.h"
+#include "shop_rules.h"
 #include "arpg.h"
 #include "consumable_rules.h"
 #include "item.h"
@@ -422,6 +423,8 @@ void loot_restock_shop(uint16_t level) BANKED {
 }
 
 uint16_t loot_price(uint8_t idx, uint16_t level) BANKED {
+  if (!loot_shop_index_valid(idx))
+    return 0;
   const uint32_t l = level;
   switch (idx) {
   case 0: case 1: case 2: case 3:
@@ -435,6 +438,8 @@ uint16_t loot_price(uint8_t idx, uint16_t level) BANKED {
 }
 
 bool loot_buy(uint8_t idx, uint16_t level) BANKED {
+  if (!loot_shop_index_valid(idx))
+    return false;
   const uint16_t price = loot_price(idx, level);
   if (price == 0 || loot_gold < price)
     return false;
