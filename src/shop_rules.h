@@ -7,7 +7,7 @@
 /* Four gear entries followed by four consumable entries. */
 #define LOOT_SHOP_ENTRY_COUNT 8
 
-static inline bool loot_shop_index_valid(uint8_t idx) {
+static bool loot_shop_index_valid(uint8_t idx) {
   return idx < LOOT_SHOP_ENTRY_COUNT;
 }
 
