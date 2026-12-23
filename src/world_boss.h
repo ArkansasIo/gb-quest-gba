@@ -13,7 +13,10 @@ static inline bool world_boss_zone_eligible(uint8_t zone, uint16_t hero_level,
   uint16_t area_level) {
   if (zone != WORLD_BOSS_ZONE || area_level < WORLD_BOSS_MIN_AREA_LEVEL)
     return false;
-  return hero_level >= area_level - WORLD_BOSS_LEVEL_GAP;
+  /* Use subtraction in the ordered direction to avoid unsigned underflow. */
+  if (hero_level < area_level)
+    return area_level - hero_level <= WORLD_BOSS_LEVEL_GAP;
+  return hero_level - area_level <= WORLD_BOSS_LEVEL_GAP;
 }
 
 /* World-boss bonuses use wide intermediates and retain legacy stat caps. */
