@@ -3,11 +3,14 @@
 #include "../src/world_boss.h"
 
 int main(void) {
-  /* Only the designated zone and an appropriately leveled hero qualify. */
-  assert(!world_boss_zone_eligible(67, 720, 600));
+  /* The Wyrmstone event accepts the inclusive +/-80 level window. */
+  assert(!world_boss_zone_eligible(67, 600, 600));
   assert(!world_boss_zone_eligible(68, 519, 600));
   assert(world_boss_zone_eligible(68, 520, 600));
-  assert(world_boss_zone_eligible(68, 720, 600));
+  assert(world_boss_zone_eligible(68, 600, 600));
+  assert(world_boss_zone_eligible(68, 680, 600));
+  assert(!world_boss_zone_eligible(68, 681, 600));
+  assert(!world_boss_zone_eligible(68, 720, 600));
   assert(!world_boss_zone_eligible(68, 100, 600));
   assert(!world_boss_zone_eligible(68, 1, 199));
   assert(world_boss_zone_eligible(68, 120, 200));
