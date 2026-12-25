@@ -13,6 +13,18 @@ static inline uint16_t consumable_restore(uint16_t current, uint16_t maximum,
   return total > maximum ? maximum : (uint16_t)total;
 }
 
+/**
+ * Applies a fractional max-resource heal without overflowing the product.
+ * The factor is divided by 2^shift; callers use small, fixed shifts.
+ */
+static inline uint16_t consumable_scaled_restore(uint16_t current,
+  uint16_t maximum, uint16_t factor, uint8_t shift) {
+  uint32_t amount = ((uint32_t)factor * maximum) >> shift;
+  if (amount > 65535UL)
+    amount = 65535UL;
+  return consumable_restore(current, maximum, (uint16_t)amount);
+}
+
 /** Elixir is useful while either HP or SP is below its cap. */
 static inline uint8_t consumable_elixir_needed(uint16_t hp, uint16_t max_hp,
   uint16_t sp, uint16_t max_sp) {

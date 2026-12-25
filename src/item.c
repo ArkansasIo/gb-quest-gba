@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "battle.effects.h"
+#include "consumable_rules.h"
 #include "encounter.h"
 #include "item.h"
 #include "strings.h"
@@ -41,15 +42,14 @@ static inline uint16_t item_heal(
   uint16_t factor,
   const char *format
 ) {
-  uint16_t h = factor * max;
-  h >>= 4;
-  uint16_t result = current + h;
+  uint16_t result = consumable_scaled_restore(current, max, factor, 4);
+  uint16_t restored = result > current ? result - current : 0;
 
-  sprintf(battle_pre_message, format, h);
+  sprintf(battle_pre_message, format, restored);
   SKIP_POST_MSG;
   SFX_HEAL;
 
-  return result <= max ? result : max;
+  return result;
 }
 
 /**
@@ -67,8 +67,7 @@ static inline void use_potion(void) {
  */
 static inline void use_ether(void) {
   const char *format = is_magic_class() ?
-    str_items_use_ether_mp :
-    str_items_use_ether_sp;
+    str_items_use_ether_mp : str_items_use_ether_sp;
   player.sp = item_heal(player.sp, player.max_sp, ETHER_HEAL_FACTOR, format);
 }
 
