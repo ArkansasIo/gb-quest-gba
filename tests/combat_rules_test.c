@@ -17,5 +17,14 @@ int main(void) {
   /* Vulnerability doubling must saturate rather than wrap uint16_t. */
   assert(combat_apply_aspect(40000, 0, 1, 1) == 65535);
   assert(combat_apply_aspect(0, 0, 1, 1) == 0);
+
+  /* Regeneration must saturate without 16-bit addition overflow. */
+  assert(combat_restore_hp(90, 20, 100) == 100);
+  assert(combat_restore_hp(90, 10, 100) == 100);
+  assert(combat_restore_hp(90, 9, 100) == 99);
+  assert(combat_restore_hp(100, 1, 100) == 100);
+  assert(combat_restore_hp(101, 1, 100) == 100);
+  assert(combat_restore_hp(1, 65535, 65535) == 65535);
+  assert(combat_restore_hp(0, 0, 100) == 0);
   return 0;
 }

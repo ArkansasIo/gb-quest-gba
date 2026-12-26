@@ -22,4 +22,17 @@ static uint16_t combat_apply_aspect(uint16_t raw_damage,
   return damage > 65535UL ? 65535U : (uint16_t)damage;
 }
 
+/*
+ * Restore HP without adding two 16-bit values first. On the Game Boy's
+ * 16-bit int target, current + amount can wrap before comparison.
+ */
+static uint16_t combat_restore_hp(uint16_t current, uint16_t amount,
+  uint16_t maximum) {
+  if (current >= maximum)
+    return maximum;
+  if (amount >= (uint16_t)(maximum - current))
+    return maximum;
+  return (uint16_t)(current + amount);
+}
+
 #endif
