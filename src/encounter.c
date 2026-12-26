@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "battle.effects.h"
+#include "combat_rules.h"
 #include "encounter.h"
 #include "monster.h"
 #include "sound.h"
@@ -284,10 +285,7 @@ inline void player_turn(void) {
       break;
     case BUFF_REGEN:
       uint16_t regen = regen_hp(effect->tier, player.max_hp);
-      if (regen + player.hp > player.max_hp)
-        player.hp = player.max_hp;
-      else
-        player.hp += regen;
+      player.hp = combat_restore_hp(player.hp, regen, player.max_hp);
       break;
     case BUFF_HASTE:
       apply_special(SPECIAL_HASTE);
@@ -493,10 +491,9 @@ inline void monster_turn(void) {
       break;
     case BUFF_REGEN:
       uint16_t regen = regen_hp(effect->tier, monster->max_hp);
-      if (regen + monster->target_hp > monster->max_hp)
-        monster->target_hp = monster->max_hp;
-      else
-        monster->target_hp += regen;
+      monster->target_hp = combat_restore_hp(
+        monster->target_hp, regen, monster->max_hp
+      );
       break;
     }
   }
