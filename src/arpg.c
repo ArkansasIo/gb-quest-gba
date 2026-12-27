@@ -685,7 +685,8 @@ static uint8_t attack_delay(const Mob *m) {
   if (m->rank == 2)
     d = boss_phase_attack_delay(d, m->phase);
   d = arc_boss_stage_attack_delay(d, m->arc_stage);
-  return elite_affix_delay(d, m->affix);
+  d = elite_affix_delay(d, m->affix);
+  return m->world_boss ? world_boss_attack_delay(d) : d;
 }
 
 /**
@@ -1174,7 +1175,9 @@ static void begin_attack(Mob *m, uint8_t windup) {
 static uint8_t mob_windup(const Mob *m, uint8_t frames) {
   const uint8_t phase_frames = m->rank == 2 ?
     boss_phase_windup(frames, m->phase) : frames;
-  return arc_boss_stage_windup(phase_frames, m->arc_stage);
+  const uint8_t stage_frames =
+    arc_boss_stage_windup(phase_frames, m->arc_stage);
+  return m->world_boss ? world_boss_windup(stage_frames) : stage_frames;
 }
 
 static void resolve_attack(Mob *m) {
