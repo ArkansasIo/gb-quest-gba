@@ -21,6 +21,12 @@ int main(void) {
   assert(world_boss_defense(1) == 1);
   assert(world_boss_defense(60000) == 60000);
 
+  /* World Wyrm cadence is quicker, but its windup remains visible. */
+  assert(world_boss_attack_delay(72) == 63);
+  assert(world_boss_attack_delay(1) == 1);
+  assert(world_boss_windup(22) == 26);
+  assert(world_boss_windup(255) == 255);
+
   /* XP doubles exactly until the uint32_t ceiling, then saturates. */
   assert(world_boss_reward_xp(100) == 200);
   assert(world_boss_reward_xp(0x7FFFFFFFUL) == 0xFFFFFFFEUL);

@@ -27,6 +27,17 @@ static inline uint16_t world_boss_defense(uint16_t base) {
   return scaled > 60000UL ? 60000U : (uint16_t)scaled;
 }
 
+/* World Wyrm pressure: modestly faster attacks paired with a readable windup. */
+static inline uint8_t world_boss_attack_delay(uint8_t frames) {
+  frames -= frames / 8;
+  return frames ? frames : 1;
+}
+
+static inline uint8_t world_boss_windup(uint8_t frames) {
+  const uint16_t total = (uint16_t)frames + 4U;
+  return total > 255U ? 255U : (uint8_t)total;
+}
+
 /* The extra reward doubles XP without wrapping the 32-bit progression value. */
 static inline uint32_t world_boss_reward_xp(uint32_t base) {
   return base > 0x7FFFFFFFUL ? 0xFFFFFFFFUL : base * 2UL;
