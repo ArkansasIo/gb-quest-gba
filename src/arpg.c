@@ -802,6 +802,8 @@ void arpg_begin_encounter(void) BANKED {
 
     m->move_cd = elite_affix_delay(20 + count * 10, m->affix);
     m->atk_cd = elite_affix_delay(40, m->affix);
+    if (m->world_boss)
+      m->atk_cd = world_boss_attack_delay(m->atk_cd);
     m->palette = count == 2 ? 3 : 6 + count;
     m->tile_root = 0x20 + 0x20 * count;
 
