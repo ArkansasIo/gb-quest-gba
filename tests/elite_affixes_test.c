@@ -18,6 +18,17 @@ int main(void) {
   assert(elite_affix_defense(100, ELITE_AFFIX_NONE) == 100);
   assert(elite_affix_defense(65535, ELITE_AFFIX_IRONHIDE) == 65535);
 
+  /* Every fourth resolved attack procs, including uint8_t counter wrap. */
+  assert(elite_affix_poison_proc(0, ELITE_AFFIX_VENOMOUS));
+  assert(!elite_affix_poison_proc(1, ELITE_AFFIX_VENOMOUS));
+  assert(!elite_affix_poison_proc(2, ELITE_AFFIX_VENOMOUS));
+  assert(!elite_affix_poison_proc(3, ELITE_AFFIX_VENOMOUS));
+  assert(elite_affix_poison_proc(4, ELITE_AFFIX_VENOMOUS));
+  assert(!elite_affix_poison_proc(5, ELITE_AFFIX_VENOMOUS));
+  assert(elite_affix_poison_proc(8, ELITE_AFFIX_VENOMOUS));
+  assert(!elite_affix_poison_proc(4, ELITE_AFFIX_NONE));
+  assert(!elite_affix_poison_proc(4, ELITE_AFFIX_LEECHING));
+
   /* Leeching returns one fifth of actual HP damage; other affixes do not. */
   assert(elite_affix_leech(100, ELITE_AFFIX_LEECHING) == 20);
   assert(elite_affix_leech(4, ELITE_AFFIX_LEECHING) == 0);
