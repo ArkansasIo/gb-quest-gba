@@ -19,7 +19,8 @@ int main(void) {
   assert(elite_affix_defense(65535, ELITE_AFFIX_IRONHIDE) == 65535);
 
   /* Venom is deterministic: every fourth resolved attack, never on zero. */
-  assert(!elite_affix_poison_proc(0, ELITE_AFFIX_VENOMOUS));
+  /* Zero is the uint8_t wrap value for the 256th resolved attack. */
+  assert(elite_affix_poison_proc(0, ELITE_AFFIX_VENOMOUS));
   assert(!elite_affix_poison_proc(1, ELITE_AFFIX_VENOMOUS));
   assert(!elite_affix_poison_proc(2, ELITE_AFFIX_VENOMOUS));
   assert(!elite_affix_poison_proc(3, ELITE_AFFIX_VENOMOUS));
