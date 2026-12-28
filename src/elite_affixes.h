@@ -39,7 +39,7 @@ static uint8_t elite_affix_delay(uint8_t frames, uint8_t affix) {
 /* Venomous elites poison on every fourth resolved attack, avoiding RNG spikes. */
 static uint8_t elite_affix_poison_proc(uint8_t attack_count, uint8_t affix) {
   return affix == ELITE_AFFIX_VENOMOUS &&
-    attack_count != 0 && (attack_count & 3U) == 0;
+    (attack_count & 3U) == 0;
 }
 
 static uint16_t elite_affix_leech(uint16_t damage, uint8_t affix) {
